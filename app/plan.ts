@@ -14,13 +14,13 @@ export const CABIN: Rect = { x0: -C.CABIN_W / 2, x1: C.CABIN_W / 2, z0: -C.CABIN
 
 // Tables rondes de la salle spatiale (allée centrale libre devant la porte B)
 export const TABLES: Circle[] = [];
-for (const x of [-5200, -3200, 3200, 5200])
+for (const x of [-4950, -2650, 2650, 4950])
   for (const z of [-F - 2600, -F - 5000, -F - 7400]) TABLES.push({ x, z, r: 500 });
 for (const x of [-1300, 1300]) TABLES.push({ x, z: -F - 8600, r: 500 });
 
 // Mobilier du hall
 export const DESK: Rect = { x0: -3900, x1: -2500, z0: F + 3600, z1: F + 4300 };
-export const BAR: Rect = { x0: C.DINING_W / 2 - 900, x1: C.DINING_W / 2 - 200, z0: -F - 9000, z1: -F - 2400 };
+export const BAR: Rect = { x0: C.DINING_W / 2 - 850, x1: C.DINING_W / 2 - 400, z0: -F - 9000, z1: -F - 2400 };
 export const PLANTS: Circle[] = [
   { x: -C.LOBBY_W / 2 + 500, z: F + 600, r: 300 },
   { x: C.LOBBY_W / 2 - 500, z: F + 600, r: 300 },

@@ -14,6 +14,7 @@ import { CamTracker, InfoMarkers, TourController, WalkControls, TOUR_LENGTH, typ
 import { F } from "./plan";
 import { FX } from "./fx";
 import { createMaterials } from "./materials";
+import { Person, look } from "./People";
 
 type Mode = "orbit" | "walk" | "tour";
 type View = "lobby" | "facade" | "inside" | "down" | "up" | "wall" | "holo" | "dining" | "overview" | "drawer";
@@ -116,6 +117,8 @@ export default function Scene() {
   const [info, setInfo] = useState<Info | null>(null);
   const [glow, setGlow] = useState(true);
   const [subtitle, setSubtitle] = useState("");
+  const [showPeople, setShowPeople] = useState(true);
+  const [passengers, setPassengers] = useState(false);
   const timers = useRef<number[]>([]);
 
   const clearTimers = () => {
@@ -207,10 +210,20 @@ export default function Scene() {
       <div id="scene" className="scene">
         <Canvas camera={{ position: VIEWS.lobby.pos, fov: 60, near: 5, far: 120000 }} dpr={[1, 2]}>
           <color attach="background" args={["#0b0d12"]} />
-          <hemisphereLight args={["#e6ecf5", "#2a2620", 0.35]} />
-          <directionalLight position={[6000, 12000, 8000]} intensity={0.5} />
+          {/* Lumière d'ambiance faible : le restaurant est éclairé par ses baies et ses projecteurs, la cabine reste sombre */}
+          <hemisphereLight args={["#fff6e8", "#2a2218", 0.14]} />
 
-          <Restaurant m={m} showFacades={!technical} showCeilings={showCeilings} />
+          <Restaurant m={m} showFacades={!technical} showCeilings={showCeilings} showPeople={showPeople} />
+          {passengers && mode !== "tour" && (
+            <group>
+              <Person pose="stand" l={look(40)} position={[-750, 0, -450]} rotation={0.6} phase={1} />
+              <Person pose="stand" l={look(41)} position={[-850, 0, 350]} rotation={1.2} phase={2} />
+              <Person pose="stand" l={look(43)} scale={0.7} position={[-450, 0, 650]} rotation={2.4} phase={3} />
+              <Person pose="stand" l={look(44)} position={[800, 0, -500]} rotation={-0.7} phase={4} />
+              <Person pose="stand" l={look(46)} position={[850, 0, 400]} rotation={-1.6} phase={5} />
+              <Person pose="stand" l={look(47)} scale={0.75} position={[450, 0, -800]} rotation={-0.2} phase={6} />
+            </group>
+          )}
           <Cabin
             m={m}
             showWalls
@@ -242,7 +255,7 @@ export default function Scene() {
       <aside className="panel">
         <div className="brand">
           <h1>D82 — Ascenseur spatial</h1>
-          <p className="sub">Restaurant immersif · visite 3D</p>
+          <p className="sub">Restaurant gastronomique · visite 3D</p>
         </div>
 
         <button className="primary" onClick={mode === "tour" ? endTour : startTour}>
@@ -287,6 +300,8 @@ export default function Scene() {
         <button className={`wide ${infos ? "on" : ""}`} onClick={() => setInfos((v) => !v)}>
           ⓘ Points d&apos;information
         </button>
+        <label><input type="checkbox" checked={showPeople} onChange={(e) => setShowPeople(e.target.checked)} /> Clients du restaurant</label>
+        <label><input type="checkbox" checked={passengers} onChange={(e) => setPassengers(e.target.checked)} /> Passagers dans la cabine</label>
         <label><input type="checkbox" checked={showCeilings} onChange={(e) => setShowCeilings(e.target.checked)} /> Plafonds du restaurant</label>
         <label><input type="checkbox" checked={showCabinCeiling} onChange={(e) => setShowCabinCeiling(e.target.checked)} /> Plafond de la cabine</label>
         <label><input type="checkbox" checked={showFloor} onChange={(e) => setShowFloor(e.target.checked)} /> Plancher de la cabine</label>

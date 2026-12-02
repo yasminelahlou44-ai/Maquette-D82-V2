@@ -273,7 +273,7 @@ function Ceiling({ m }: { m: Materials }) {
 function InteriorLeds({ m }: { m: Materials }) {
   const main = useRef<THREE.PointLight>(null);
   useFrame(() => {
-    if (main.current) main.current.intensity = 0.55 * (1 - 0.75 * FX.ride);
+    if (main.current) main.current.intensity = 0.16 * (1 - 0.6 * FX.ride); // cabine volontairement sombre
   });
   const yTop = H - 22;
   const yLow = 60;
@@ -307,8 +307,8 @@ function InteriorLeds({ m }: { m: Materials }) {
             </mesh>
           ))
         )}
-      <pointLight ref={main} position={[0, H - 300, 0]} color="#dfeaff" intensity={0.55} distance={6000} decay={0} />
-      <pointLight position={[0, 300, 0]} color="#cfdcff" intensity={0.12} distance={4000} decay={0} />
+      <pointLight ref={main} position={[0, H - 300, 0]} color="#cfe0ff" intensity={0.16} distance={2600} decay={0} />
+      <pointLight position={[0, 300, 0]} color="#9fb8ff" intensity={0.06} distance={2200} decay={0} />
     </group>
   );
 }

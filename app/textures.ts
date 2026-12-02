@@ -323,3 +323,110 @@ export function signTexture(lines: string[], color = "#e8f4ff", bg = "rgba(0,0,0
   const t = finish(c);
   return t;
 }
+
+/** Marbre blanc veiné (hall chic) */
+export function marbleTexture() {
+  const { c, ctx } = canvas(1024, 1024);
+  const r = rng(314);
+  ctx.fillStyle = "#ece9e4";
+  ctx.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 40; i++) {
+    let x = r() * 1024;
+    let y = r() * 1024;
+    const a = r() * Math.PI;
+    ctx.strokeStyle = `rgba(120,115,110,${0.08 + r() * 0.22})`;
+    ctx.lineWidth = 0.6 + r() * 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 18; k++) {
+      x += Math.cos(a + (r() - 0.5) * 1.2) * 30;
+      y += Math.sin(a + (r() - 0.5) * 1.2) * 30;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // joints des dalles
+  ctx.strokeStyle = "rgba(160,150,140,0.5)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 0, 1024, 1024);
+  return finish(c, 1200);
+}
+
+/** Parquet point de Hongrie foncé (salle) */
+export function herringboneTexture() {
+  const { c, ctx } = canvas(1024, 1024);
+  const r = rng(808);
+  ctx.fillStyle = "#3a2618";
+  ctx.fillRect(0, 0, 1024, 1024);
+  const L = 256;
+  const Wd = 64;
+  for (let row = -2; row < 20; row++)
+    for (let col = -2; col < 10; col++) {
+      const x = col * 2 * Wd;
+      const y = row * Wd * 2 + (col % 2) * Wd;
+      for (const dir of [1, -1]) {
+        ctx.save();
+        ctx.translate(x + (dir > 0 ? 0 : Wd * 2), y);
+        ctx.rotate((dir * Math.PI) / 4);
+        const v = 70 + r() * 35;
+        ctx.fillStyle = `rgb(${v + 30},${v},${v - 25})`;
+        ctx.fillRect(0, 0, L * 0.7, Wd * 0.7);
+        ctx.strokeStyle = "rgba(20,12,6,0.6)";
+        ctx.strokeRect(0, 0, L * 0.7, Wd * 0.7);
+        ctx.restore();
+      }
+    }
+  return finish(c, 1600);
+}
+
+/** Vue extérieure en plein jour : ciel, arbres, façades lointaines */
+export function daylightTexture(ratio: number, seed = 1) {
+  const W = 1600;
+  const H = Math.round(W / ratio);
+  const { c, ctx } = canvas(W, H);
+  const r = rng(seed * 97);
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#8fc3f0");
+  sky.addColorStop(0.55, "#d8ecfb");
+  sky.addColorStop(1, "#f6f2e8");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+  // nuages
+  for (let i = 0; i < 18; i++) {
+    const x = r() * W;
+    const y = r() * H * 0.35;
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.beginPath();
+      ctx.ellipse(x + k * 40 * (r() + 0.5), y + (r() - 0.5) * 20, 60 + r() * 50, 25 + r() * 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // immeubles haussmanniens au loin
+  for (let x = 0; x < W; x += 140 + r() * 80) {
+    const h = H * (0.25 + r() * 0.15);
+    const w = 120 + r() * 80;
+    ctx.fillStyle = `rgb(${220 + r() * 20},${210 + r() * 15},${190 + r() * 15})`;
+    ctx.fillRect(x, H * 0.72 - h, w, h + H);
+    ctx.fillStyle = "rgba(90,100,115,0.45)";
+    for (let wy = H * 0.72 - h + 20; wy < H * 0.7; wy += 34)
+      for (let wx = x + 12; wx < x + w - 20; wx += 28) ctx.fillRect(wx, wy, 14, 20);
+    ctx.fillStyle = "#6f7680";
+    ctx.fillRect(x - 4, H * 0.72 - h - 10, w + 8, 12);
+  }
+  // rangée d'arbres
+  for (let x = -40; x < W + 40; x += 70 + r() * 40) {
+    const y = H * 0.78;
+    const rad = 70 + r() * 50;
+    ctx.fillStyle = "#6b4a2b";
+    ctx.fillRect(x - 6, y, 12, H * 0.2);
+    ctx.fillStyle = `rgb(${60 + r() * 30},${110 + r() * 40},${55 + r() * 20})`;
+    ctx.beginPath();
+    ctx.arc(x, y - rad * 0.3, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // terrasse
+  ctx.fillStyle = "#cfc6b6";
+  ctx.fillRect(0, H * 0.9, W, H * 0.1);
+  return finish(c);
+}

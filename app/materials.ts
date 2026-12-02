@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { floorTexture, spaceFloorTexture, wallTexture, woodTexture } from "./textures";
+import { floorTexture, herringboneTexture, marbleTexture, spaceFloorTexture, wallTexture, woodTexture } from "./textures";
 
 /** Matériaux partagés de la maquette (créés une seule fois) */
 export function createMaterials() {
@@ -38,6 +38,20 @@ export function createMaterials() {
     chair: std({ color: "#2b3140", roughness: 0.5, metalness: 0.4 }),
     cladding: std({ map: wallMap, color: "#9aa0a8", roughness: 0.6, metalness: 0.3 }),
     ledBlue: glow("#4aa8ff", 2.6),
+
+    // Restaurant chic
+    marble: std({ map: marbleTexture(), color: "#ffffff", roughness: 0.25, metalness: 0.05 }),
+    parquet: std({ map: herringboneTexture(), color: "#ffffff", roughness: 0.45 }),
+    darkWood: std({ color: "#3b2416", roughness: 0.45, metalness: 0.05 }),
+    panel: std({ color: "#2c3a33", roughness: 0.6 }), // boiseries vert sapin
+    cream: std({ color: "#efe7da", roughness: 0.85 }),
+    brass: std({ color: "#c9a25a", roughness: 0.28, metalness: 1 }),
+    velvetGreen: std({ color: "#1f4a3d", roughness: 0.9 }),
+    velvetRed: std({ color: "#6e1f2a", roughness: 0.9 }),
+    cloth: std({ color: "#f7f5f0", roughness: 0.95 }), // nappes
+    porcelain: std({ color: "#ffffff", roughness: 0.2 }),
+    wineGlass: new THREE.MeshStandardMaterial({ color: "#e8f2ff", roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false }),
+    lampGlow: glow("#ffd9a0", 2.2),
 
     // Lumière
     led: glow("#eaf4ff", 3.2),
