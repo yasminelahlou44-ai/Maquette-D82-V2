@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { floorTexture, wallTexture } from "./textures";
+import { floorTexture, spaceFloorTexture, wallTexture, woodTexture } from "./textures";
 
 /** Matériaux partagés de la maquette (créés une seule fois) */
 export function createMaterials() {
@@ -20,7 +20,24 @@ export function createMaterials() {
     trim: std({ color: "#8e949c", roughness: 0.3, metalness: 0.85 }), // encadrements gris métal
     frame: std({ color: "#c9ced4", roughness: 0.3, metalness: 0.9 }), // inox brossé
     exterior: std({ color: "#3b3f45", roughness: 0.8, metalness: 0.1 }),
-    chassis: std({ color: "#e8b51c", roughness: 0.5, metalness: 0.4 }), // châssis V1 (jaune)
+    frameSteel: std({ color: "#1d1f23", roughness: 0.55, metalness: 0.6 }), // châssis V1 (acier noir)
+    speaker: std({ color: "#16181c", roughness: 0.95, metalness: 0 }), // toile acoustique
+    speakerCone: std({ color: "#0b0c0e", roughness: 0.6, metalness: 0.3 }),
+
+    // Restaurant
+    lobbyFloor: std({ map: woodTexture(), color: "#ffffff", roughness: 0.55 }),
+    lobbyWall: std({ color: "#ece6dc", roughness: 0.9 }),
+    lobbyCeil: std({ color: "#f4f1eb", roughness: 0.95 }),
+    wood: std({ color: "#a8784a", roughness: 0.6 }),
+    plant: std({ color: "#3f7a3a", roughness: 0.8 }),
+    pot: std({ color: "#d8d2c6", roughness: 0.7 }),
+    spaceFloor: std({ map: spaceFloorTexture(), color: "#ffffff", roughness: 0.3, metalness: 0.3 }),
+    spaceWall: std({ color: "#1a1e26", roughness: 0.6, metalness: 0.3 }),
+    spaceCeil: std({ color: "#0b0d12", roughness: 0.9 }),
+    table: std({ color: "#e9edf2", roughness: 0.25, metalness: 0.2 }),
+    chair: std({ color: "#2b3140", roughness: 0.5, metalness: 0.4 }),
+    cladding: std({ map: wallMap, color: "#9aa0a8", roughness: 0.6, metalness: 0.3 }),
+    ledBlue: glow("#4aa8ff", 2.6),
 
     // Lumière
     led: glow("#eaf4ff", 3.2),

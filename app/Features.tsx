@@ -8,15 +8,26 @@ import { octRing, offsetOct, polylineTube, rectPoints, wallPlate, type Oct } fro
 import { OctPortal, ScreenPanel } from "./Portal";
 import { earthTexture, skyTexture } from "./textures";
 import { FLOOR_OCT } from "./FloorSystem";
+import { FX } from "./fx";
 import type { Materials } from "./materials";
 
 export const WALL_OCT: Oct = { w: C.WALL_OCT_W, d: C.WALL_OCT_H, cut: C.WALL_OCT_CUT };
 
 /* ═════════ Écran au plafond : même octogone que le sol, fût vers le haut ═════════ */
 export function CeilingScreen({ m }: { m: Materials }) {
-  const tex = useMemo(() => skyTexture((C.SCREEN_W - 20) / (C.SCREEN_D - 20)), []);
+  const tex = useMemo(() => {
+    const t = skyTexture((C.SCREEN_W - 20) / (C.SCREEN_D - 20));
+    t.center.set(0.5, 0.5);
+    return t;
+  }, []);
+  useFrame((_, dt) => {
+    // le ciel tourne lentement, puis s'emballe pendant le trajet
+    tex.rotation += Math.min(dt, 0.05) * (0.01 + FX.ride * 0.25);
+    const s = 1 - FX.ride * 0.25;
+    tex.repeat.set(s, s);
+  });
   const y0 = C.CEIL_T + C.CEIL_TUNNEL_DEPTH + C.FLOOR_FOAM_GAP; // dalle de l'écran
-  const yTop = y0 + C.SCREEN_T;
+  const yTop = y0 + C.CEIL_SCREEN_T;
   const beamY = yTop + 20 + 30; // poutres du portique
   const lx = C.SCREEN_W / 2 + 60;
   const lz = C.SCREEN_D / 2 + 60;
@@ -31,14 +42,14 @@ export function CeilingScreen({ m }: { m: Materials }) {
         panelT={C.CEIL_T}
         glassT={C.CEIL_GLASS_T}
         depth={C.CEIL_TUNNEL_DEPTH}
-        feltRatio={C.FLOOR_TUNNEL_FELT_RATIO}
+        feltRatio={C.TUNNEL_FELT_RATIO}
         foam={C.FLOOR_FOAM_GAP}
         ledW={C.FLOOR_LED_WIDTH}
-        barW={C.FLOOR_TUNNEL_LED_W}
+        barW={C.TUNNEL_LED_W}
         bevel={C.CEIL_BEVEL}
-        wallT={C.FLOOR_TUNNEL_WALL}
+        wallT={C.TUNNEL_WALL}
       />
-      <ScreenPanel m={m} w={C.SCREEN_W} d={C.SCREEN_D} t={C.SCREEN_T} y0={y0} tex={tex} />
+      <ScreenPanel m={m} w={C.SCREEN_W} d={C.SCREEN_D} t={C.CEIL_SCREEN_T} y0={y0} tex={tex} />
       {/* Silentblocs entre l'écran et le portique */}
       {[-0.4, 0.4].flatMap((fx) =>
         [-0.38, 0.38].map((fz) => (
@@ -73,17 +84,24 @@ export function CeilingScreen({ m }: { m: Materials }) {
    Repère : celui du portail (y = vers l'extérieur, z = vers le haut, x = le long de la paroi) */
 export function WallWindow({ m }: { m: Materials }) {
   const tex = useMemo(() => earthTexture((C.WALL_TV_W - 20) / (C.WALL_TV_H - 20)), []);
+  const drift = useRef(0);
+  useFrame((_, dt) => {
+    // pendant le trajet, la Terre s'éloigne (l'image glisse vers le bas)
+    drift.current += Math.min(dt, 0.05) * FX.ride * 0.04;
+    tex.offset.y = Math.min(0.3, drift.current);
+    if (FX.ride < 0.02) drift.current *= 0.98;
+  });
   const t = C.CABIN_WALL;
   const depth = C.WALL_TUNNEL_DEPTH;
   const y0 = t + depth + C.FLOOR_FOAM_GAP;
   const zGround = C.Y_GROUND - C.WALL_WIN_Y;
-  const tunnelBottom = -(C.WALL_OCT_H / 2 + C.FLOOR_TUNNEL_WALL + 35);
+  const tunnelBottom = -(C.WALL_OCT_H / 2 + C.TUNNEL_WALL + 35);
 
   const g = useMemo(() => {
-    const outer = offsetOct(WALL_OCT, C.FLOOR_TUNNEL_WALL);
+    const outer = offsetOct(WALL_OCT, C.TUNNEL_WALL);
     return {
-      bride: octRing(offsetOct(WALL_OCT, C.FLOOR_TUNNEL_WALL + 70), outer, 12),
-      cerce: octRing(offsetOct(WALL_OCT, C.FLOOR_TUNNEL_WALL + 35), outer, 18),
+      bride: octRing(offsetOct(WALL_OCT, C.TUNNEL_WALL + 70), outer, 12),
+      cerce: octRing(offsetOct(WALL_OCT, C.TUNNEL_WALL + 35), outer, 18),
     };
   }, []);
 
@@ -103,12 +121,12 @@ export function WallWindow({ m }: { m: Materials }) {
         panelT={t}
         glassT={C.WALL_GLASS_T}
         depth={depth}
-        feltRatio={C.FLOOR_TUNNEL_FELT_RATIO}
+        feltRatio={C.TUNNEL_FELT_RATIO}
         foam={C.FLOOR_FOAM_GAP}
         ledW={10}
-        barW={C.FLOOR_TUNNEL_LED_W}
+        barW={C.TUNNEL_LED_W}
         bevel={C.WALL_BEVEL}
-        wallT={C.FLOOR_TUNNEL_WALL}
+        wallT={C.TUNNEL_WALL}
       />
       {/* Bride boulonnée sur la paroi */}
       <mesh geometry={g.bride} material={m.steel} position={[0, t, 0]} />

@@ -65,7 +65,7 @@ export function OctPortal({
     };
   }, [oct, frame, panelT, glassT, rebate, gasket, foam, ledW, bevel, wallT]);
 
-  const feltH = depth * feltRatio;
+  const feltH = Math.max(0, depth * feltRatio);
   const dibondH = depth - feltH;
   const bevelH = bevel * 0.35;
 
@@ -87,8 +87,8 @@ export function OctPortal({
         </mesh>
       )}
 
-      {/* Fût octogonal en Dibond */}
-      {g.edges.map((e) => {
+      {/* Fût octogonal en Dibond (absent si depth = 0, ex. écran du sol) */}
+      {depth > 0 && g.edges.map((e) => {
         const px = e.mid[0] + (e.normal[0] * wallT) / 2;
         const pz = e.mid[1] + (e.normal[1] * wallT) / 2;
         const len = e.length + wallT;

@@ -249,3 +249,77 @@ export function earthTexture(ratio: number) {
   ctx.restore();
   return finish(c);
 }
+
+/** Hall d'entrée : parquet chêne clair */
+export function woodTexture() {
+  const { c, ctx } = canvas(1024, 1024);
+  const r = rng(42);
+  const plankW = 128;
+  for (let x = 0; x < 1024; x += plankW) {
+    let y = -Math.floor(r() * 400);
+    while (y < 1024) {
+      const len = 300 + r() * 400;
+      const base = 165 + r() * 30;
+      ctx.fillStyle = `rgb(${base + 25},${base - 5},${base - 50})`;
+      ctx.fillRect(x, y, plankW, len);
+      for (let k = 0; k < 14; k++) {
+        ctx.strokeStyle = `rgba(110,70,30,${0.06 + r() * 0.1})`;
+        ctx.lineWidth = 1 + r() * 2;
+        ctx.beginPath();
+        const gx = x + r() * plankW;
+        ctx.moveTo(gx, y);
+        ctx.bezierCurveTo(gx + (r() - 0.5) * 20, y + len / 3, gx + (r() - 0.5) * 20, y + (2 * len) / 3, gx + (r() - 0.5) * 10, y + len);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(60,40,20,0.5)";
+      ctx.fillRect(x, y, plankW, 2);
+      y += len;
+    }
+    ctx.fillStyle = "rgba(60,40,20,0.5)";
+    ctx.fillRect(x, 0, 2, 1024);
+  }
+  return finish(c, 2400);
+}
+
+/** Salle spatiale : dalles sombres avec joints lumineux discrets */
+export function spaceFloorTexture() {
+  const { c, ctx } = canvas(1024, 1024);
+  const r = rng(77);
+  ctx.fillStyle = "#14171c";
+  ctx.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 4; j++) {
+      const v = 18 + r() * 8;
+      ctx.fillStyle = `rgb(${v},${v + 2},${v + 6})`;
+      ctx.fillRect(i * 256 + 2, j * 256 + 2, 252, 252);
+    }
+  ctx.strokeStyle = "rgba(90,170,255,0.35)";
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 256, 0);
+    ctx.lineTo(i * 256, 1024);
+    ctx.moveTo(0, i * 256);
+    ctx.lineTo(1024, i * 256);
+    ctx.stroke();
+  }
+  return finish(c, 2400);
+}
+
+/** Panneau de signalétique (texte lumineux) */
+export function signTexture(lines: string[], color = "#e8f4ff", bg = "rgba(0,0,0,0)") {
+  const { c, ctx } = canvas(1024, 256);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1024, 256);
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const n = lines.length;
+  lines.forEach((l, i) => {
+    const size = i === 0 ? 120 : 52;
+    ctx.font = `${i === 0 ? 700 : 400} ${size}px system-ui, sans-serif`;
+    ctx.fillText(l, 512, n === 1 ? 128 : 100 + i * 100 - (i === 0 ? 10 : 0));
+  });
+  const t = finish(c);
+  return t;
+}

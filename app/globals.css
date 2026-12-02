@@ -1,34 +1,77 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2430; }
+html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #e9eef5; background: #0b0d12; overflow: hidden; }
 .wrap { position: fixed; inset: 0; }
+.scene { position: absolute; inset: 0; }
+
 .panel {
-  position: absolute; top: 16px; left: 16px; width: 290px; max-height: calc(100% - 32px); overflow-y: auto;
-  background: rgba(255,255,255,0.92); backdrop-filter: blur(6px);
-  border-radius: 10px; padding: 16px 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  font-size: 14px;
+  position: absolute; top: 16px; left: 16px; width: 300px; max-height: calc(100% - 32px); overflow-y: auto;
+  background: rgba(14, 18, 26, 0.86); backdrop-filter: blur(10px);
+  border: 1px solid rgba(140, 180, 255, 0.18); border-radius: 14px; padding: 16px; font-size: 13px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
-.panel h1 { font-size: 16px; margin: 0 0 4px; }
-.panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #6b7480; margin: 16px 0 6px; }
-.panel label { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
-.sub { margin: 0; color: #6b7480; font-size: 13px; }
-.hint { margin: 16px 0 0; font-size: 12px; color: #6b7480; line-height: 1.5; }
-.tag {
-  background: #1d2430; color: #fff; padding: 6px 10px; border-radius: 6px;
-  font-size: 12px; white-space: nowrap; display: flex; flex-direction: column; gap: 2px;
-  pointer-events: none;
-}
-.tag span { opacity: .75; }
-@media (max-width: 600px) { .panel { width: auto; right: 16px; } }
+.brand h1 { font-size: 17px; margin: 0; letter-spacing: 0.01em; }
+.brand .sub { margin: 2px 0 12px; color: #93a3b8; font-size: 12.5px; }
+.panel h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #7f8ea3; margin: 16px 0 8px; }
 .panel button {
-  font: inherit; font-size: 13px; border: 1px solid #c9ced4; background: #fff; color: #1d2430;
-  border-radius: 6px; padding: 6px 10px; cursor: pointer;
+  font: inherit; font-size: 12.5px; border: 1px solid rgba(160, 190, 230, 0.25); background: rgba(255, 255, 255, 0.04);
+  color: #e9eef5; border-radius: 8px; padding: 8px 10px; cursor: pointer; text-align: left; line-height: 1.25;
 }
-.panel button:hover { border-color: #8a96a3; }
-.panel button.on { background: #1d2430; color: #fff; border-color: #1d2430; }
+.panel button:hover { border-color: rgba(160, 200, 255, 0.6); background: rgba(255, 255, 255, 0.08); }
+.panel button.on { background: #e9eef5; color: #0b0d12; border-color: #e9eef5; }
+.panel button:disabled { opacity: 0.4; cursor: default; }
 .panel button.primary {
-  width: 100%; margin-top: 14px; padding: 9px 12px; background: #ff7a1a; border-color: #ff7a1a;
-  color: #fff; font-weight: 600;
+  width: 100%; padding: 11px 12px; background: linear-gradient(90deg, #2f6bff, #6a4dff); border: none; font-weight: 700; font-size: 14px;
 }
-.panel .row { display: flex; flex-wrap: wrap; gap: 6px; }
-.dims { margin: 0; padding-left: 16px; font-size: 12px; color: #3b4450; line-height: 1.6; }
-.tag strong { font-weight: 600; }
+.panel button.wide { width: 100%; margin-top: 6px; }
+.panel button.accent { background: rgba(255, 122, 26, 0.18); border-color: rgba(255, 122, 26, 0.6); font-weight: 600; }
+.panel .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.panel label { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; color: #c9d3e0; }
+.hint { margin: 14px 0 0; font-size: 12px; color: #93a3b8; line-height: 1.7; }
+.hint.small { font-size: 11px; margin-top: 8px; }
+kbd { display: inline-block; min-width: 18px; padding: 0 4px; margin: 0 1px; border: 1px solid #4a5568; border-bottom-width: 2px; border-radius: 4px; font: 600 11px ui-monospace, monospace; color: #e9eef5; text-align: center; }
+
+.minimap {
+  position: absolute; top: 16px; right: 16px; width: 230px; height: 330px; padding: 8px;
+  background: rgba(14, 18, 26, 0.86); border: 1px solid rgba(140, 180, 255, 0.18); border-radius: 14px;
+}
+.minimap svg { width: 100%; height: 100%; }
+
+.subtitle {
+  position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); max-width: 70%;
+  padding: 12px 22px; border-radius: 10px; background: rgba(0, 0, 0, 0.55);
+  font-size: 22px; font-weight: 300; letter-spacing: 0.04em; text-align: center; color: #fff;
+  animation: fadein 0.8s ease both; pointer-events: none;
+}
+@keyframes fadein { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.ride-badge {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 20px;
+  background: rgba(255, 60, 40, 0.18); border: 1px solid rgba(255, 90, 60, 0.6); color: #ffb3a6; font-size: 12px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.5; } }
+
+.info-dot {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: #2f6bff; color: #fff;
+  font: 700 13px Georgia, serif; cursor: pointer; box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.3);
+}
+.info-card {
+  position: absolute; right: 16px; bottom: 16px; width: 340px; padding: 16px 18px; border-radius: 14px;
+  background: rgba(14, 18, 26, 0.92); border: 1px solid rgba(140, 180, 255, 0.25); font-size: 13px; line-height: 1.55;
+}
+.info-card h3 { margin: 0 0 6px; font-size: 15px; }
+.info-card p { margin: 0; color: #c9d3e0; }
+.info-card .close { position: absolute; top: 8px; right: 10px; background: none; border: none; color: #93a3b8; font-size: 20px; cursor: pointer; }
+
+.crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, 0.8); pointer-events: none; }
+
+.tag {
+  background: rgba(10, 14, 22, 0.9); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 12px;
+  white-space: nowrap; display: flex; flex-direction: column; gap: 2px; border: 1px solid rgba(140, 180, 255, 0.3);
+}
+.tag span { opacity: 0.75; }
+
+@media (max-width: 700px) {
+  .panel { width: auto; right: 16px; max-height: 45%; }
+  .minimap { display: none; }
+  .subtitle { font-size: 16px; max-width: 90%; }
+}
