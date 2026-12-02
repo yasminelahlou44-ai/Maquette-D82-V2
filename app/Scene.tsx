@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Html } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -63,6 +63,54 @@ function WalkStart({ nonce }: { nonce: number }) {
     camera.lookAt(0, YL, 0);
   }, [nonce, camera]);
   return null;
+}
+
+/** Ombres : toutes les pièces portent et reçoivent l'ombre du soleil (sauf vitres et écrans) */
+function ShadowSetup() {
+  const scene = useThree((s) => s.scene);
+  const n = useRef(0);
+  useFrame(() => {
+    if (n.current++ % 45 !== 0) return;
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const mat = mesh.material as THREE.Material;
+      const solid = mat && !mat.transparent && mat.type !== "MeshBasicMaterial";
+      mesh.castShadow = solid;
+      mesh.receiveShadow = solid;
+    });
+  });
+  return null;
+}
+
+/** Soleil de plein jour + sol extérieur + ciel */
+function Daylight() {
+  return (
+    <>
+      <color attach="background" args={["#a9cbe8"]} />
+      <fog attach="fog" args={["#cfe0ef", 40000, 140000]} />
+      <directionalLight
+        castShadow
+        position={[14000, 22000, 10000]}
+        color="#fff4e2"
+        intensity={2.2}
+        shadow-mapSize={[4096, 4096]}
+        shadow-camera-left={-17000}
+        shadow-camera-right={17000}
+        shadow-camera-top={17000}
+        shadow-camera-bottom={-17000}
+        shadow-camera-near={1000}
+        shadow-camera-far={70000}
+        shadow-bias={-0.0004}
+        shadow-normalBias={20}
+      />
+      <hemisphereLight args={["#cfe3ff", "#d8cbb4", 0.22]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, C.Y_GROUND - 2, -2500]} receiveShadow>
+        <planeGeometry args={[400000, 400000]} />
+        <meshStandardMaterial color="#e3d8c5" roughness={0.95} />
+      </mesh>
+    </>
+  );
 }
 
 function SectionPlane({ enabled }: { enabled: boolean }) {
@@ -208,10 +256,10 @@ export default function Scene() {
   return (
     <div className="wrap">
       <div id="scene" className="scene">
-        <Canvas camera={{ position: VIEWS.lobby.pos, fov: 60, near: 5, far: 120000 }} dpr={[1, 2]}>
-          <color attach="background" args={["#0b0d12"]} />
-          {/* Lumière d'ambiance faible : le restaurant est éclairé par ses baies et ses projecteurs, la cabine reste sombre */}
-          <hemisphereLight args={["#fff6e8", "#2a2218", 0.14]} />
+        <Canvas shadows camera={{ position: VIEWS.lobby.pos, fov: 60, near: 5, far: 200000 }} dpr={[1, 2]}>
+          {/* Plein jour : soleil avec ombres (le toit et les parois laissent la cabine dans l'ombre) */}
+          <Daylight />
+          <ShadowSetup />
 
           <Restaurant m={m} showFacades={!technical} showCeilings={showCeilings} showPeople={showPeople} />
           {passengers && mode !== "tour" && (

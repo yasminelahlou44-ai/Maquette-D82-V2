@@ -18,6 +18,10 @@ export default function Restaurant({ m, showFacades, showCeilings, showPeople }:
     <group>
       <Lobby m={m} showFacade={showFacades} showCeiling={showCeilings} people={showPeople} />
       <Dining m={m} showFacade={showFacades} showCeiling={showCeilings} people={showPeople} />
+      {/* Local technique (fût latéral, TV, hologramme, tiroir) éclairé comme en plein jour, sans éclairer l'intérieur de la cabine */}
+      {[1, -1].flatMap((s) =>
+        [-0.5, 0.5].map((k) => <Spot key={`${s}${k}`} p={[s * 3600, Y_TOP - 100, k * F]} color="#fff8ee" intensity={1.8} angle={0.42} />)
+      )}
     </group>
   );
 }
@@ -28,7 +32,8 @@ function Spot({ p, color = "#ffe3bd", intensity = 2.2, angle = 0.55 }: { p: [num
     const o = new THREE.Object3D();
     o.position.set(p[0], 0, p[2]);
     return o;
-  }, [p]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p[0], p[2]]);
   return (
     <>
       <primitive object={target} />
@@ -144,7 +149,7 @@ function Lobby({ m, showFacade, showCeiling, people }: { m: Materials; showFacad
     return {
       w,
       d,
-      floor: flatPlate(rectPoints(w, d + CLAD, 0, F + (d + CLAD) / 2), [], 20),
+      floor: flatPlate(rectPoints(w, d + CLAD, 0, F + (d + CLAD) / 2), [], C.BASE_H),
       facade: facadeGeometry(w),
       led: portalTube(110, 9),
       brassFrame: portalTube(230, 28),
@@ -155,7 +160,7 @@ function Lobby({ m, showFacade, showCeiling, people }: { m: Materials; showFacad
   const qz = F + 2600; // file d'attente
   return (
     <group>
-      <mesh geometry={g.floor} material={m.marble} position={[0, -20, 0]} />
+      <mesh geometry={g.floor} material={m.marble} position={[0, -C.BASE_H, 0]} />
       {showFacade && (
         <group position={[0, 0, F + CLAD]}>
           <mesh geometry={g.facade} material={m.darkWood} />
@@ -330,7 +335,7 @@ function Dining({ m, showFacade, showCeiling, people }: { m: Materials; showFaca
     return {
       w,
       d,
-      floor: flatPlate(rectPoints(w, d + CLAD, 0, -F - (d + CLAD) / 2), [], 20),
+      floor: flatPlate(rectPoints(w, d + CLAD, 0, -F - (d + CLAD) / 2), [], C.BASE_H),
       facade: facadeGeometry(w),
       led: portalTube(110, 9),
       brassFrame: portalTube(230, 28),
@@ -345,7 +350,7 @@ function Dining({ m, showFacade, showCeiling, people }: { m: Materials; showFaca
   ];
   return (
     <group>
-      <mesh geometry={g.floor} material={m.parquet} position={[0, -20, 0]} />
+      <mesh geometry={g.floor} material={m.parquet} position={[0, -C.BASE_H, 0]} />
       {showFacade && (
         <group position={[0, 0, -F - CLAD]} rotation={[0, Math.PI, 0]}>
           <mesh geometry={g.facade} material={m.darkWood} />
